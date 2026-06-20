@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Hub - Feed & Social Share</title>
+    <meta name="description" content="Stay updated with the latest Google Cloud BigQuery release notes. Fetch updates, analyze features and announcements, and share them directly to Twitter/X.">
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Vanilla CSS stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="glow-container">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+    </div>
+
+    <header class="main-header">
+        <div class="header-container">
+            <div class="logo-area">
+                <svg class="bq-logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM12 18C8.69 18 6 15.31 6 12C6 8.69 8.69 6 12 6C15.31 6 18 8.69 18 12C18 15.31 15.31 18 12 18ZM9 12C9 13.66 10.34 15 12 15C13.66 15 15 13.66 15 12C15 10.34 13.66 9 12 9C10.34 9 9 10.34 9 12Z" fill="url(#logo-grad)"/>
+                    <defs>
+                        <linearGradient id="logo-grad" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#4285F4"/>
+                            <stop offset="0.5" stop-color="#A142F4"/>
+                            <stop offset="1" stop-color="#F4B400"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="title-sub">
+                    <h1 id="app-title">BigQuery Release Hub</h1>
+                    <p class="subtitle">Real-time Google Cloud updates & social sharing</p>
+                </div>
+            </div>
+
+            <div class="action-controls">
+                <div class="stats-badge" id="stats-counter">
+                    <span class="pulse-dot"></span>
+                    <span id="counter-value">0 Updates Loaded</span>
+                </div>
+                <button id="btn-refresh" class="btn btn-primary" aria-label="Refresh Release Notes">
+                    <svg class="icon-refresh" id="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l.57.81"/>
+                    </svg>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="content-wrapper">
+        <section class="filter-sidebar">
+            <div class="sidebar-card">
+                <h2>Quick Filters</h2>
+                <p class="sidebar-desc">Filter release notes by type to find specific announcements or feature updates.</p>
+                <div class="filter-group" id="filter-container">
+                    <button class="filter-btn active" data-filter="all" id="filter-all">
+                        <span class="filter-dot dot-all"></span> All Updates
+                    </button>
+                    <button class="filter-btn" data-filter="Feature" id="filter-feature">
+                        <span class="filter-dot dot-feature"></span> Features
+                    </button>
+                    <button class="filter-btn" data-filter="Announcement" id="filter-announcement">
+                        <span class="filter-dot dot-announcement"></span> Announcements
+                    </button>
+                    <button class="filter-btn" data-filter="Issue" id="filter-issue">
+                        <span class="filter-dot dot-issue"></span> Issues
+                    </button>
+                    <button class="filter-btn" data-filter="Breaking" id="filter-breaking">
+                        <span class="filter-dot dot-breaking"></span> Breaking Changes
+                    </button>
+                    <button class="filter-btn" data-filter="Change" id="filter-change">
+                        <span class="filter-dot dot-change"></span> Changes
+                    </button>
+                </div>
+                
+                <div class="tip-box">
+                    <div class="tip-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tip-icon">
+                            <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 1 1 7.072 0l-.548.547A3.374 3.374 0 0 0 14 18.469V19a2 2 0 1 1-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        </svg>
+                        Tip
+                    </div>
+                    <p>Click on any specific update card to select it, then use the sharing bar below to broadcast it to Twitter/X!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="feed-section">
+            <div id="loading-state" class="state-container hidden">
+                <div class="spinner-loader"></div>
+                <p>Syncing latest BigQuery updates...</p>
+            </div>
+
+            <div id="error-state" class="state-container hidden">
+                <div class="error-icon">⚠️</div>
+                <h3>Failed to fetch release notes</h3>
+                <p id="error-message">Unknown error occurred</p>
+                <button id="btn-retry" class="btn btn-secondary">Retry Connection</button>
+            </div>
+
+            <div id="feed-container" class="feed-grid">
+                <!-- Dynamically populated release notes cards -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Sleek Glassmorphic Floating Share Bar -->
+    <div id="floating-share-bar" class="share-bar-wrapper hidden">
+        <div class="share-bar-container">
+            <div class="selected-details">
+                <div class="bar-tag" id="bar-update-type">Feature</div>
+                <div class="bar-content-preview">
+                    <span class="bar-date" id="bar-update-date">June 17, 2026</span>
+                    <span class="bar-snippet" id="bar-update-text">Select an update to share it...</span>
+                </div>
+            </div>
+            <div class="bar-actions">
+                <button id="btn-deselect" class="btn-text">Deselect</button>
+                <button id="btn-tweet" class="btn btn-tweet">
+                    <svg class="twitter-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    <span>Tweet This</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vanilla Javascript app logic -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
